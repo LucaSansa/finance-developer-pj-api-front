@@ -36,6 +36,9 @@ export const monthlyClosingService = {
     const response = await api.patch<MonthlyClosing>(`/monthly-closing/${id}`, data)
     return response.data
   },
+  deleteMonthlyClosing: async (id: string): Promise<void> => {
+    await api.delete(`/monthly-closing/${id}`)
+  },
 }
 
 export const useGetMonthlyClosings = (filters?: MonthlyClosingFilters) => {
@@ -66,6 +69,17 @@ export const useUpdateMonthlyClosing = () => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: ["monthlyClosings"] })
       queryClient.invalidateQueries({ queryKey: ["monthlyClosing", id] })
+    },
+  })
+}
+
+export const useDeleteMonthlyClosing = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => monthlyClosingService.deleteMonthlyClosing(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["monthlyClosings"] })
     },
   })
 }
