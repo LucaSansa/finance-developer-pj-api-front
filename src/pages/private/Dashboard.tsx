@@ -1,15 +1,21 @@
 import { Layout } from "../../components/layout/Layout"
 import { YearSelector } from "../../components/yearSelector/YearSelector"
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { useGetMonthlyClosings } from "../../services/monthlyClosing"
 import { MonthCard } from "../../components/monthCard/MonthCard"
 
 export const Dashboard = () => {
   const currentYear = new Date().getFullYear()
-  const [year, setYear] = useState(currentYear)
-  const [startDate, setStartDate] = useState(`${currentYear}-01-01`)
-  const [endDate, setEndDate] = useState(`${currentYear}-12-31`)
+  const [searchParams] = useSearchParams()
+  const requestedYear = Number(searchParams.get("year"))
+  const initialYear =
+    Number.isInteger(requestedYear) && requestedYear >= 2020 && requestedYear <= currentYear
+      ? requestedYear
+      : currentYear
+  const [year, setYear] = useState(initialYear)
+  const [startDate, setStartDate] = useState(`${initialYear}-01-01`)
+  const [endDate, setEndDate] = useState(`${initialYear}-12-31`)
   const navigate = useNavigate()
 
   const { data, isLoading } = useGetMonthlyClosings({
