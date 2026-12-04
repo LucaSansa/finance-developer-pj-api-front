@@ -11,6 +11,8 @@ lerna-debug.log*
 .env.example
 
 .tasks
+*.md
+!/README.md
 
 node_modules
 dist
