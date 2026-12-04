@@ -2,6 +2,8 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { useState } from "react"
 import { Controller, useWatch } from "react-hook-form"
 import { CircularProgress } from "@mui/material"
+import toast from "react-hot-toast"
+import { ArrowLeft, Trash2 } from "lucide-react"
 import { Layout } from "../../components/layout/Layout"
 import { Select } from "../../components/select/Select"
 import { Input } from "../../components/input/Input"
@@ -12,12 +14,14 @@ import { ExpensesTable } from "../../components/monthlyClosingModal/ExpensesTabl
 import { InvoicesTable } from "../../components/monthlyClosingModal/InvoicesTable"
 import { useMonthlyClosing } from "../../components/monthlyClosingModal/useMonthlyClosing"
 import { BalanceBar } from "../../components/balanceBar/BalanceBar"
-import { useGetOneMonthlyClosing } from "../../services/monthlyClosing"
+import {
+  useDeleteMonthlyClosing,
+  useGetOneMonthlyClosing,
+} from "../../services/monthlyClosing"
 import { useGetMe } from "../../services/user"
 import { convertCurrencyToNumber } from "../../utils/convertCurrencyToNumber"
 import { formatCurrencyBRL } from "../../utils/formatCurrencyBRL"
 import { months } from "../../utils/months"
-import { ArrowLeft } from "lucide-react"
 
 // Como a margem de imposto é definida: pela margem cadastrada, digitada na hora, ou sem escolha
 type TaxMode = "registered" | "manual" | "none"
@@ -34,6 +38,8 @@ export function MonthlyClosing() {
   // ── Dados da API ──
   const { data: me } = useGetMe()
   const { data: savedClosing } = useGetOneMonthlyClosing(id ?? "") // só busca quando há id
+  const { mutate: deleteClosing, isPending: isDeleting } = useDeleteMonthlyClosing()
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
 
   // ── Margem de imposto ──
   const registeredTax = me?.taxPercentage // margem cadastrada no perfil (pode ser null)
@@ -118,6 +124,16 @@ export function MonthlyClosing() {
     setManualTaxInput(undefined)
   }
 
+  function handleDelete(closingId: string) {
+    deleteClosing(closingId, {
+      onSuccess: () => {
+        toast.success("Fechamento excluído com sucesso!")
+        setIsDeleteModalOpen(false)
+        navigate(`/dashboard?year=${year}`)
+      },
+    })
+  }
+
   // ── Totais do resumo ──
   const [accountFeeField, individualContributionField] = useWatch({
     control,
@@ -141,7 +157,7 @@ export function MonthlyClosing() {
   const remaining = amountCollectedValue - (operationalTotal + expensesTotal)
 
   // Ao editar, só permite salvar se algo mudou
-  const isSubmitDisabled = isPending || (isEditing && !hasChanges)
+  const isSubmitDisabled = isPending || taxMode === "none" || (isEditing && !hasChanges)
 
   return (
     <Layout>
@@ -297,6 +313,11 @@ export function MonthlyClosing() {
                       <span className="text-sm text-ink-soft">%</span>
                     </div>
                   )}
+                  {taxMode === "none" && (
+                    <p className="text-xs text-expense">
+                      Selecione uma opção de margem de imposto para salvar.
+                    </p>
+                  )}
                 </div>
               </div>
             </section>
@@ -402,6 +423,81 @@ export function MonthlyClosing() {
             </div>
           </div>
         </form>
+
+        {isEditing && id && (
+          <section className="mt-6 flex flex-col gap-4 rounded-panel border border-line-soft bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-sm font-semibold text-ink">Excluir fechamento</h2>
+              <p className="text-sm text-ink-faint">
+                Essa ação remove permanentemente este registro.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsDeleteModalOpen(true)}
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-control border border-expense/30 px-4 text-sm font-medium text-expense transition-colors hover:bg-expense-soft sm:w-auto"
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              Excluir fechamento
+            </button>
+          </section>
+        )}
+
+        {isDeleteModalOpen && id && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6"
+            role="presentation"
+            onClick={(event) => {
+              if (event.target === event.currentTarget && !isDeleting) {
+                setIsDeleteModalOpen(false)
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && !isDeleting) setIsDeleteModalOpen(false)
+            }}
+          >
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="delete-closing-title"
+              aria-describedby="delete-closing-description"
+              className="w-full max-w-md rounded-panel border border-line-soft bg-surface p-6 shadow-panel"
+            >
+              <div className="flex items-start gap-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-expense-soft text-expense">
+                  <Trash2 size={18} aria-hidden="true" />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <h2 id="delete-closing-title" className="text-lg font-semibold text-ink">
+                    Excluir fechamento?
+                  </h2>
+                  <p id="delete-closing-description" className="text-sm text-ink-faint">
+                    O registro será removido permanentemente. Essa ação não pode ser desfeita.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  autoFocus
+                  disabled={isDeleting}
+                  onClick={() => setIsDeleteModalOpen(false)}
+                  className="h-10 rounded-control border border-line px-4 text-sm font-medium text-ink-soft transition-colors hover:border-line-strong disabled:opacity-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={() => handleDelete(id)}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-control bg-expense px-4 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
+                >
+                  {isDeleting ? "Excluindo..." : "Excluir fechamento"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </Layout>
   )
