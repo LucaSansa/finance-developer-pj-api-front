@@ -6,6 +6,7 @@ import { VerifyEmail } from "../pages/public/VerifyEmail"
 import { ForgotPassword } from "../pages/public/ForgotPassword"
 import { ResetPassword } from "../pages/public/ResetPassword"
 import { ConfirmEmailChange } from "../pages/public/ConfirmEmailChange"
+import { NotFound } from "../pages/public/NotFound"
 
 export const publicRoutes: RouteObject[] = [
   {
@@ -35,5 +36,9 @@ export const publicRoutes: RouteObject[] = [
   {
     path: "/confirmar-troca-email",
     element: <ConfirmEmailChange />,
+  },
+  {
+    path: "*",
+    element: <NotFound />,
   },
 ]
