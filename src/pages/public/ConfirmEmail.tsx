@@ -32,9 +32,9 @@ export const ConfirmEmail = () => {
         <div className="w-full max-w-sm">
           <div className="lg:hidden flex items-center gap-3 mb-10 justify-center">
             <div className="w-9 h-9 rounded-control bg-brand text-white flex items-center justify-center font-bold text-sm">
-              FD
+              FP
             </div>
-            <span className="font-semibold text-ink">Finance Developer</span>
+            <span className="font-semibold text-ink">Finance PJ</span>
           </div>
 
           {isLoading && (

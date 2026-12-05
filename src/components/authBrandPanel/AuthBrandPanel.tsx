@@ -7,9 +7,9 @@ export function AuthBrandPanel() {
 
       <div className="relative flex items-center gap-3">
         <div className="w-10 h-10 rounded-control bg-brand text-white flex items-center justify-center font-bold text-sm">
-          FD
+          FP
         </div>
-        <span className="text-white font-semibold">Finance Developer</span>
+        <span className="text-white font-semibold">Finance PJ</span>
       </div>
 
       <div className="relative flex flex-col gap-6 max-w-md">
