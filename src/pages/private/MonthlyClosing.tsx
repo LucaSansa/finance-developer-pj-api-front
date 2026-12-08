@@ -3,7 +3,7 @@ import { useState } from "react"
 import { Controller, useWatch } from "react-hook-form"
 import { CircularProgress } from "@mui/material"
 import toast from "react-hot-toast"
-import { ArrowLeft, Trash2 } from "lucide-react"
+import { ArrowLeft, CalendarDays, ReceiptText, Trash2, Wallet, WalletCards } from "lucide-react"
 import { Layout } from "../../components/layout/Layout"
 import { Select } from "../../components/select/Select"
 import { Input } from "../../components/input/Input"
@@ -14,10 +14,7 @@ import { ExpensesTable } from "../../components/monthlyClosingModal/ExpensesTabl
 import { InvoicesTable } from "../../components/monthlyClosingModal/InvoicesTable"
 import { useMonthlyClosing } from "../../components/monthlyClosingModal/useMonthlyClosing"
 import { BalanceBar } from "../../components/balanceBar/BalanceBar"
-import {
-  useDeleteMonthlyClosing,
-  useGetOneMonthlyClosing,
-} from "../../services/monthlyClosing"
+import { useDeleteMonthlyClosing, useGetOneMonthlyClosing } from "../../services/monthlyClosing"
 import { useGetMe } from "../../services/user"
 import { convertCurrencyToNumber } from "../../utils/convertCurrencyToNumber"
 import { formatCurrencyBRL } from "../../utils/formatCurrencyBRL"
@@ -112,8 +109,7 @@ export function MonthlyClosing() {
     id,
     onClose: () => navigate("/dashboard"),
     taxPercentageToSubmit,
-    hasTaxPercentageChanges:
-      chosenTaxMode !== undefined || manualTaxInput !== undefined,
+    hasTaxPercentageChanges: chosenTaxMode !== undefined || manualTaxInput !== undefined,
   })
 
   // "Voltar" sai da tela (handleCancel); "Cancelar" só desfaz as alterações (handleReset):
@@ -186,50 +182,74 @@ export function MonthlyClosing() {
 
         <form
           onSubmit={handleSubmit}
-          className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start"
+          className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start"
         >
-          <div className="flex flex-col gap-6 bg-surface border border-line-soft rounded-panel shadow-card p-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium text-ink-soft">Mês</span>
-                <Controller
-                  name="closingDate"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      options={months}
-                      initialLabel="Selecione o mês"
-                      error={errors.closingDate?.message}
-                    />
-                  )}
-                />
+          <div className="flex min-w-0 flex-col gap-6">
+            <section className="flex flex-col gap-5 rounded-panel border border-line-soft bg-surface p-5 shadow-card sm:p-6">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand">
+                  <CalendarDays size={20} aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-base font-semibold text-ink">Mês e valor arrecadado</h2>
+                  <p className="mt-0.5 text-xs text-ink-faint">
+                    Selecione o mês e acompanhe o total das notas fiscais.
+                  </p>
+                </div>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium text-ink-soft">Valor arrecadado</span>
-                <Input value={amountCollected} disabled readOnly />
-              </div>
-            </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-sm font-medium text-ink-soft">Mês</span>
+                  <Controller
+                    name="closingDate"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        options={months}
+                        initialLabel="Selecione o mês"
+                        error={errors.closingDate?.message}
+                      />
+                    )}
+                  />
+                </div>
 
-            <section className="flex flex-col gap-4 pt-6 border-t border-line">
-              <div>
-                <h2 className="text-base font-semibold text-ink">Nota fiscal</h2>
-                <p className="text-xs text-ink-faint mt-0.5">
-                  Adicione o valor de cada nota fiscal emitida no mês.
-                </p>
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-sm font-medium text-ink-soft">Valor arrecadado</span>
+                  <Input value={amountCollected} disabled readOnly />
+                </div>
+              </div>
+            </section>
+
+            <section className="flex flex-col gap-4 rounded-panel border border-line-soft bg-surface p-5 shadow-card sm:p-6">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-income-soft text-income">
+                  <ReceiptText size={20} aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-base font-semibold text-ink">Nota fiscal</h2>
+                  <p className="text-xs text-ink-faint mt-0.5">
+                    Adicione o valor de cada nota fiscal emitida no mês.
+                  </p>
+                </div>
               </div>
 
               <InvoiceInput addInvoice={addInvoice} />
               <InvoicesTable invoices={invoices} onRemove={removeInvoice} />
             </section>
 
-            <section className="flex flex-col gap-4 pt-6 border-t border-line">
-              <div>
-                <h2 className="text-base font-semibold text-ink">Custo operacional PJ</h2>
-                <p className="text-xs text-ink-faint mt-0.5">
-                  Contabilidade, contribuição individual e imposto sobre as notas do mês.
-                </p>
+            <section className="flex flex-col gap-4 rounded-panel border border-line-soft bg-surface p-5 shadow-card sm:p-6">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-tax-soft text-tax">
+                  <WalletCards size={20} aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-base font-semibold text-ink">Custo operacional PJ</h2>
+                  <p className="text-xs text-ink-faint mt-0.5">
+                    Contabilidade, contribuição individual e imposto sobre as notas do mês.
+                  </p>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -322,18 +342,23 @@ export function MonthlyClosing() {
               </div>
             </section>
 
-            <section className="flex flex-col gap-4 pt-6 border-t border-line">
-              <div>
-                <h2 className="text-base font-semibold text-ink">Gastos pessoais</h2>
-                <p className="text-xs text-ink-faint mt-0.5">
-                  Registre as despesas pessoais cobertas com esse fechamento.
-                </p>
+            <section className="flex flex-col gap-4 rounded-panel border border-line-soft bg-surface p-5 shadow-card sm:p-6">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-expense-soft text-expense">
+                  <Wallet size={20} aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-base font-semibold text-ink">Gastos pessoais</h2>
+                  <p className="text-xs text-ink-faint mt-0.5">
+                    Registre as despesas pessoais cobertas com esse fechamento.
+                  </p>
+                </div>
               </div>
               <PersonalExpensesInput addType={addExpense} />
               <ExpensesTable expenses={expenses} onRemove={removeExpense} />
             </section>
 
-            <div className="flex justify-end gap-3 pt-2 lg:hidden">
+            <div className="flex justify-end gap-3 lg:hidden">
               <button
                 type="button"
                 onClick={handleReset}
