@@ -6,7 +6,7 @@ import { useExpenseTypes } from "../../services/expenseTypes"
 type PersonalExpensesInputProps = {
   addType: (data: {
     name: string
-    description: string
+    description?: string
     expenseType: { id: string; name: string }
     value: string
   }) => void
@@ -14,7 +14,7 @@ type PersonalExpensesInputProps = {
 
 type FormData = {
   name: string
-  description: string
+  description?: string
   expenseType: string
   value: string
 }
@@ -31,7 +31,7 @@ export function PersonalExpensesInput({ addType }: PersonalExpensesInputProps) {
   const onSubmit = (data: FormData) => {
     addType({
       name: data.name,
-      description: data.description,
+      description: data.description?.trim() || undefined,
       value: data.value,
       expenseType: {
         id: data.expenseType,
@@ -69,7 +69,6 @@ export function PersonalExpensesInput({ addType }: PersonalExpensesInputProps) {
           <Controller
             name="description"
             control={control}
-            rules={{ required: true }}
             render={({ field, fieldState }) => (
               <input
                 {...field}

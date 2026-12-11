@@ -44,7 +44,7 @@ function mapApiExpenses(
 ): ExpenseItem[] {
   return expenses.map((expense) => ({
     name: expense.name,
-    description: expense.description,
+    ...(expense.description ? { description: expense.description } : {}),
     expenseType: expense.expenseType,
     value: toCurrencyValue(expense.value),
   }))
@@ -161,7 +161,7 @@ export function useMonthlyClosing({
       },
       personalExpense: expenses.map((expense) => ({
         name: expense.name,
-        description: expense.description,
+        ...(expense.description?.trim() ? { description: expense.description.trim() } : {}),
         value: convertCurrencyToNumber(expense.value),
         expenseTypeId: expense.expenseType.id,
       })),

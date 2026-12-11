@@ -1,6 +1,6 @@
 export type ExpenseItem = {
   name: string;
-  description: string;
+  description?: string;
   expenseType: { id: string; name: string };
   value: string;
 };
