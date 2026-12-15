@@ -8,7 +8,7 @@ import { authLogoutService } from "../../services/auth/logout"
 import { useSession } from "../../stores/session"
 import { getErrorMessage } from "../../utils/getErrorMessage"
 
-export function Header() {
+export function Header({ beforeLogout }: { beforeLogout?: () => boolean }) {
   const { destroySession, user } = useSession()
   const navigate = useNavigate()
 
@@ -84,6 +84,7 @@ export function Header() {
               )}
               <MenuItem
                 onClick={async () => {
+                  if (beforeLogout && !beforeLogout()) return
                   try {
                     await authLogoutService.logout()
                   } catch (error) {

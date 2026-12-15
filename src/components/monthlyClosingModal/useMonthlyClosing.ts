@@ -10,6 +10,7 @@ import {
   useGetOneMonthlyClosing,
   useUpdateMonthlyClosing,
 } from "../../services/monthlyClosing"
+import type { MonthlyClosing } from "../../services/monthlyClosing/types"
 import type { ExpenseItem, InvoiceItem } from "./types"
 import type * as yup from "yup"
 
@@ -19,6 +20,7 @@ type Options = {
   year: string
   id?: string
   onClose: () => void
+  onSaved?: (closing: MonthlyClosing) => void
   onError?: () => void
   taxPercentageToSubmit?: number
   hasTaxPercentageChanges?: boolean
@@ -61,6 +63,7 @@ export function useMonthlyClosing({
   year,
   id,
   onClose,
+  onSaved,
   onError,
   taxPercentageToSubmit,
   hasTaxPercentageChanges = false,
@@ -171,19 +174,27 @@ export function useMonthlyClosing({
       update(
         { id, data: payload },
         {
-          onSuccess: () => {
+          onSuccess: (closing) => {
             toast.success("Fechamento atualizado com sucesso!")
-            clearState()
-            onClose()
+            if (onSaved) {
+              reset(data)
+              setInitialExpenses(expenses)
+              setInitialInvoices(invoices)
+              onSaved(closing)
+            } else {
+              clearState()
+              onClose()
+            }
           },
         },
       )
     } else {
       create(payload, {
-        onSuccess: () => {
+        onSuccess: (closing) => {
           toast.success("Fechamento criado com sucesso!")
           clearState()
-          onClose()
+          if (onSaved) onSaved(closing)
+          else onClose()
         },
       })
     }

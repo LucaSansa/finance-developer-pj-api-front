@@ -14,10 +14,12 @@ import { ExpensesTable } from "../../components/monthlyClosingModal/ExpensesTabl
 import { InvoicesTable } from "../../components/monthlyClosingModal/InvoicesTable"
 import { useMonthlyClosing } from "../../components/monthlyClosingModal/useMonthlyClosing"
 import { BalanceBar } from "../../components/balanceBar/BalanceBar"
+import { ReportSection } from "../../components/report/ReportSection"
 import { useDeleteMonthlyClosing, useGetOneMonthlyClosing } from "../../services/monthlyClosing"
 import { useGetMe } from "../../services/user"
 import { convertCurrencyToNumber } from "../../utils/convertCurrencyToNumber"
 import { formatCurrencyBRL } from "../../utils/formatCurrencyBRL"
+import { confirmReportExit } from "../../utils/reportNavigation"
 import { months } from "../../utils/months"
 
 // Como a margem de imposto é definida: pela margem cadastrada, digitada na hora, ou sem escolha
@@ -37,6 +39,7 @@ export function MonthlyClosing() {
   const { data: savedClosing } = useGetOneMonthlyClosing(id ?? "") // só busca quando há id
   const { mutate: deleteClosing, isPending: isDeleting } = useDeleteMonthlyClosing()
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+  const [reportTracking, setReportTracking] = useState(false)
 
   // ── Margem de imposto ──
   const registeredTax = me?.taxPercentage // margem cadastrada no perfil (pode ser null)
@@ -108,6 +111,11 @@ export function MonthlyClosing() {
     year,
     id,
     onClose: () => navigate("/dashboard"),
+    onSaved: (closing) => {
+      setChosenTaxMode(undefined)
+      setManualTaxInput(undefined)
+      if (!id) navigate(`/fechamento-mensal/${closing.id}?year=${year}`, { replace: true })
+    },
     taxPercentageToSubmit,
     hasTaxPercentageChanges: chosenTaxMode !== undefined || manualTaxInput !== undefined,
   })
@@ -156,7 +164,7 @@ export function MonthlyClosing() {
   const isSubmitDisabled = isPending || taxMode === "none" || (isEditing && !hasChanges)
 
   return (
-    <Layout>
+    <Layout beforeLogout={() => confirmReportExit(reportTracking)}>
       <button
         type="button"
         onClick={() => navigate(-1)}
@@ -180,10 +188,11 @@ export function MonthlyClosing() {
           <p className="text-sm text-ink-faint">Ano de referência {year}</p>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start"
-        >
+        <form onSubmit={handleSubmit}>
+          <fieldset
+            disabled={isPending}
+            className="m-0 grid min-w-0 grid-cols-1 items-start gap-6 border-0 p-0 disabled:pointer-events-none lg:grid-cols-[minmax(0,1fr)_380px]"
+          >
           <div className="flex min-w-0 flex-col gap-6">
             <section className="flex flex-col gap-5 rounded-panel border border-line-soft bg-surface p-5 shadow-card sm:p-6">
               <div className="flex items-start gap-3">
@@ -430,6 +439,15 @@ export function MonthlyClosing() {
               </div>
             </div>
 
+            {isEditing && id && savedClosing && (
+              <ReportSection
+                key={id}
+                closingId={id}
+                hasChanges={hasChanges || isPending}
+                onTrackingChange={setReportTracking}
+              />
+            )}
+
             <div className="hidden lg:flex justify-end gap-3 pt-4 border-t border-white/10">
               <button
                 type="button"
@@ -447,6 +465,7 @@ export function MonthlyClosing() {
               </button>
             </div>
           </div>
+          </fieldset>
         </form>
 
         {isEditing && id && (
@@ -459,8 +478,9 @@ export function MonthlyClosing() {
             </div>
             <button
               type="button"
+              disabled={reportTracking}
               onClick={() => setIsDeleteModalOpen(true)}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-control border border-expense/30 px-4 text-sm font-medium text-expense transition-colors hover:bg-expense-soft sm:w-auto"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-control border border-expense/30 px-4 text-sm font-medium text-expense transition-colors hover:bg-expense-soft disabled:opacity-50 sm:w-auto"
             >
               <Trash2 size={16} aria-hidden="true" />
               Excluir fechamento
