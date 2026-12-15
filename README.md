@@ -1,152 +1,164 @@
-# Finance PJ — Front-end
+# Finance PJ Frontend
 
-Aplicação web para apoiar o controle financeiro de profissionais que atuam como pessoa jurídica (PJ). O front-end permite manter o perfil e acompanhar os fechamentos mensais, reunindo notas fiscais, custos operacionais e despesas pessoais em uma interface conectada à [Finance PJ API](#api).
+Aplicação web para apoiar profissionais PJ no acompanhamento e na organização de fechamentos financeiros mensais. O frontend oferece uma interface para consultar, cadastrar, editar e excluir fechamentos, além de solicitar relatórios, comunicando-se com a [Finance PJ API](https://github.com/LucaSansa/finance-developer-pj-api).
 
-> **Status:** projeto pessoal em desenvolvimento e estudo. Este README descreve os fluxos implementados no front-end; a disponibilidade de cada operação também depende da API.
+## Visão geral
 
-## Funcionalidades implementadas
+O dashboard reúne os fechamentos por ano e apresenta um resumo mensal. Em cada fechamento, é possível registrar valores de notas fiscais, custos operacionais e despesas pessoais, consultar os valores consolidados e gerar um relatório em PDF ou CSV.
 
-- Cadastro de usuário com nome, CNPJ, e-mail e senha, incluindo validação dos campos e máscara de CNPJ.
-- Login e encerramento de sessão.
-- Confirmação e reenvio de confirmação de e-mail.
-- Solicitação e confirmação de alteração de e-mail.
-- Solicitação de recuperação de senha e redefinição por token.
-- Renovação da sessão usando o cookie de refresh token da API.
+A aplicação também inclui os fluxos de autenticação e gerenciamento de perfil necessários para acessar os dados associados à conta. A API é um projeto separado e deve estar disponível para que esses recursos funcionem.
+
+## Funcionalidades
+
+- Cadastro, login e encerramento de sessão.
+- Confirmação de e-mail, reenvio da confirmação, recuperação de senha e confirmação de alteração de e-mail.
+- Renovação da sessão por meio do cookie de refresh token da API.
 - Consulta e edição do perfil, incluindo percentual de imposto, solicitação de alteração de e-mail e alteração de senha.
-- Dashboard de fechamentos mensais, com seleção de ano, resumo por mês e navegação para criar ou editar um fechamento.
-- Criação e edição de fechamentos com mês de referência, notas fiscais, custos de contabilidade e contribuição individual, percentual de imposto e despesas pessoais.
-- Cálculo e apresentação dos valores arrecadados, dos custos e do saldo estimado do fechamento.
-- Consulta dos tipos de despesas disponibilizados pela API.
-- Geração e download de relatórios de um fechamento salvo em PDF ou CSV.
+- Dashboard com seleção de ano, listagem de fechamentos e resumos mensais.
+- Cadastro, consulta, edição e exclusão de fechamentos financeiros.
+- Registro de valores de notas fiscais, custos de contabilidade e contribuição individual, percentual de imposto e despesas pessoais categorizadas.
+- Apresentação dos valores consolidados do fechamento, incluindo arrecadação, custos e saldo estimado.
+- Geração e download de relatórios de fechamentos salvos nos formatos PDF e CSV.
 
-As notas fiscais são informadas como parte dos dados operacionais do fechamento mensal. O front-end não oferece uma área independente de gerenciamento de faturas.
+As notas fiscais são informadas como parte dos dados do fechamento; o frontend não implementa uma área independente de gerenciamento de faturas.
 
-## Tecnologias
+## Tecnologias utilizadas
 
-- React 19 e TypeScript.
-- Vite 7 para desenvolvimento e build.
-- React Router para navegação e proteção de rotas privadas.
-- Axios para comunicação HTTP com a API.
-- TanStack Query para consultas, mutações e invalidação de cache.
-- Zustand com persistência para estado da sessão.
-- React Hook Form e Yup para formulários e validação.
-- Tailwind CSS 4 para estilos, com componentes Material UI em partes da interface.
-- `react-hot-toast` para notificações e `lucide-react` para ícones.
+| Tecnologia | Responsabilidade no projeto |
+| --- | --- |
+| React 19 | Construção da interface por componentes. |
+| TypeScript | Tipagem de componentes, formulários e contratos de dados da API. |
+| Vite 7 | Servidor de desenvolvimento e geração do build de produção. |
+| React Router 7 | Navegação entre páginas e proteção das rotas autenticadas. |
+| Axios | Requisições HTTP, envio de credenciais e interceptação de respostas da API. |
+| TanStack Query 5 | Consultas e mutações remotas, cache, invalidação e polling do status de relatórios. |
+| Zustand | Estado global da sessão, com persistência seletiva dos dados do usuário. |
+| React Hook Form e Yup | Gerenciamento e validação de formulários. |
+| Tailwind CSS 4 | Estilização e composição de layouts responsivos. |
+| Material UI | Componentes de interface utilizados em partes da aplicação. |
+| `react-hot-toast` | Notificações de sucesso e erro. |
+| `lucide-react` | Ícones da interface. |
+
+## Arquitetura e organização
+
+O código da aplicação está organizado em `src/`:
+
+```text
+src/
+├── components/     # Componentes reutilizáveis e hooks ligados a componentes
+├── pages/
+│   ├── private/    # Dashboard, fechamento mensal e perfil
+│   └── public/     # Autenticação, cadastro e fluxos de e-mail/senha
+├── routes/         # Rotas públicas, privadas e proteção de acesso
+├── services/       # Cliente HTTP, chamadas à API e hooks de consulta/mutação
+├── stores/         # Estado global da sessão
+└── utils/
+    ├── schemas/    # Esquemas Yup de validação
+    └── ...         # Formatação, máscaras e funções auxiliares
+```
+
+- **Páginas e componentes:** páginas compõem a experiência de cada rota; componentes como campos, cartões mensais, tabelas e modal de fechamento são mantidos em módulos próprios e reutilizados.
+- **Serviços:** `src/services/` reúne chamadas HTTP e hooks do TanStack Query por domínio, como autenticação, perfil, fechamentos, tipos de despesas e relatórios.
+- **Estado:** Zustand mantém a sessão do usuário. O TanStack Query gerencia os dados remotos e o cache, invalidando as consultas relacionadas depois de alterações em fechamentos e perfil.
+- **Formulários:** React Hook Form integra os formulários aos esquemas Yup por meio de `yupResolver`; utilitários aplicam máscaras e conversões de valores monetários.
+- **Rotas:** páginas privadas são envolvidas por `ProtectedRoute`; usuários sem token de acesso são enviados para `/signin`.
+- **Tratamento de erros:** erros de consultas e mutações são apresentados como notificações, usando a mensagem retornada pela API quando disponível.
+
+## Conceitos aplicados
+
+- **Componentização e reutilização:** campos de entrada, seletores, cartões e tabelas são separados em componentes com responsabilidades específicas.
+- **Integração REST tipada:** os serviços organizam as operações HTTP por domínio e definem tipos para parâmetros, payloads e respostas.
+- **Separação entre estado local e remoto:** dados de autenticação ficam no store Zustand; dados de fechamentos, perfil e relatórios são consultados e armazenados em cache pelo TanStack Query.
+- **Sincronização de dados após mutações:** criação, edição e exclusão de fechamentos invalidam as consultas correspondentes para atualizar o dashboard e a tela de edição.
+- **Validação de entrada:** esquemas Yup são aplicados em formulários e erros de validação são associados aos campos pelo React Hook Form.
+- **Tratamento de autenticação:** o token de acesso é enviado como Bearer; respostas `401` em chamadas protegidas podem renovar a sessão e repetir a requisição.
+- **Tratamento de erros e feedback:** mensagens da API são normalizadas e exibidas ao usuário; ações também fornecem feedback de sucesso.
+- **Formatação de dados:** utilitários centralizam máscara e conversão monetária, formatação de moeda e datas, além da máscara e validação de CNPJ.
+- **Responsividade:** layouts usam classes responsivas do Tailwind CSS, por exemplo, para reorganizar a grade de fechamentos em diferentes larguras de tela.
+- **Processamento assíncrono:** relatórios são solicitados à API como tarefas, acompanhados até a conclusão e baixados quando ficam disponíveis.
+
+## Integração com a API
+
+A aplicação utiliza `VITE_API_BASE_URL` como URL base do cliente Axios. Configure-a no arquivo `.env` na raiz do frontend. Por exemplo, para uma API local:
+
+```env
+VITE_API_BASE_URL=http://localhost:3000
+```
+
+O arquivo `.env` é ignorado pelo Git. Variáveis com prefixo `VITE_` são incorporadas ao código executado no navegador; não armazene segredos nelas.
+
+O cliente HTTP envia cookies (`withCredentials`) e adiciona o token de acesso no cabeçalho `Authorization: Bearer`. O refresh token é mantido pela API em cookie `HttpOnly`; após a renovação, o frontend atualiza o token em memória e repete a chamada protegida. Se a renovação falhar, a sessão é encerrada e o usuário é direcionado ao login. Para evitar múltiplas renovações concorrentes, chamadas que recebem `401` aguardam o mesmo processo de refresh.
+
+Os principais fluxos de comunicação são:
+
+1. **Autenticação e perfil:** cadastro, login, operações de e-mail e senha, consulta e atualização do usuário.
+2. **Fechamentos:** listagem paginada com filtros de data, consulta individual, criação, edição e exclusão.
+3. **Despesas:** consulta dos tipos de despesa fornecidos pela API; despesas são associadas ao fechamento.
+4. **Relatórios:** solicitação em `/monthly-closing/:id/reports`, consulta periódica do status em `/reports/:id` e download em `/reports/:id/download`. A interface consulta o status a cada dois segundos enquanto a tarefa está na fila ou em processamento e inicia o download quando concluída. A API depende do worker e da fila de relatórios descritos na documentação do backend.
+
+Para desenvolvimento local, a API precisa estar acessível e permitir por CORS a origem do frontend com credenciais. A documentação atual da API informa que `FRONTEND_URL` não altera, por si só, a origem permitida pelo CORS; confira as instruções e a configuração de CORS no [README da API](https://github.com/LucaSansa/finance-developer-pj-api). O endereço local padrão do Vite é `http://localhost:5173`.
 
 ## Pré-requisitos
 
-- Node.js compatível com Vite 7 (Node.js 20.19+ ou 22.12+).
+- Node.js 20.19+ ou 22.12+ (requisitos do Vite 7).
 - npm.
-- A [API](#api) em execução e acessível pelo navegador.
+- A [Finance PJ API](https://github.com/LucaSansa/finance-developer-pj-api) em execução e configurada para aceitar a origem do frontend.
 
-## Configuração local
+O worker e a infraestrutura de fila de relatórios da API também devem estar ativos para gerar relatórios.
 
-1. Instale as dependências:
+## Instalação e execução
+
+Na raiz deste repositório:
+
+1. Instale as dependências conforme o lockfile:
 
    ```bash
-   npm install
+   npm ci
    ```
 
-2. Crie um arquivo `.env` na raiz do projeto:
+2. Crie um arquivo `.env` na raiz com a URL da API:
 
    ```env
    VITE_API_BASE_URL=http://localhost:3000
    ```
 
-   `VITE_API_BASE_URL` é a URL base da API. Variáveis com prefixo `VITE_` são incorporadas ao código enviado ao navegador; não coloque segredos nesse arquivo. O `.env` é ignorado pelo Git.
+   Ajuste o endereço se a API estiver em outro host ou porta.
 
-3. Inicie a aplicação em modo de desenvolvimento:
+3. Inicie o servidor de desenvolvimento:
 
    ```bash
    npm run dev
    ```
 
-   Por padrão, o Vite disponibiliza o front-end em `http://localhost:5173`, origem aceita pela configuração de CORS descrita pela API.
+   O Vite informa no terminal o endereço local da aplicação; por padrão, é `http://localhost:5173`.
 
-## Scripts disponíveis
+## Build e produção
 
-| Comando | Descrição |
-| --- | --- |
-| `npm run dev` | Inicia o servidor de desenvolvimento do Vite. |
-| `npm run build` | Executa a verificação/compilação TypeScript e gera a versão de produção em `dist/`. |
-| `npm run preview` | Serve localmente o build já gerado para conferência. |
-| `npm run lint` | Executa o ESLint. |
-
-O `package.json` não define scripts de testes automatizados.
-
-## Páginas e rotas
-
-| Rota | Acesso | Página |
-| --- | --- | --- |
-| `/signin` | Público | Login |
-| `/signup` | Público | Cadastro |
-| `/verify-email` | Público | Orientação após cadastro e verificação de e-mail |
-| `/confirmar-email` | Público | Confirmação de e-mail |
-| `/resend-forgot-password` | Público | Solicitação de recuperação de senha |
-| `/reset-password` | Público | Redefinição de senha |
-| `/confirmar-troca-email` | Público | Confirmação de alteração de e-mail |
-| `/dashboard` | Protegido | Lista de fechamentos por ano |
-| `/fechamento-mensal` | Protegido | Criação de fechamento |
-| `/fechamento-mensal/:id` | Protegido | Edição de fechamento |
-| `/profile` | Protegido | Perfil, alteração de e-mail e senha |
-
-A rota `/` redireciona para `/dashboard`. Rotas privadas exigem uma sessão autenticada; sem ela, o usuário é direcionado para `/signin`.
-
-## Comunicação com a API
-
-A URL base das requisições é configurada por `VITE_API_BASE_URL`. O cliente Axios envia cookies com `withCredentials` e acrescenta o token de acesso às requisições autenticadas. Quando uma chamada protegida recebe `401`, o front-end tenta renovar a sessão e repetir a chamada; se a renovação falhar, encerra a sessão e direciona o usuário ao login.
-
-As chamadas estão agrupadas em `src/services/`:
-
-- `auth/`: cadastro, login, logout, refresh, confirmação de e-mail, recuperação de senha e confirmação de alteração de e-mail.
-- `user/`: consulta e atualização do perfil, solicitação de alteração de e-mail e alteração de senha.
-- `monthlyClosing/`: listagem paginada e filtrada, consulta individual, criação e atualização de fechamentos.
-- `expenseTypes/`: consulta dos tipos de despesas pessoais.
-- `reports/`: solicitação, acompanhamento e download de relatórios de fechamentos.
-
-Na edição de um fechamento salvo, selecione PDF ou CSV e gere o relatório. O front-end
-consulta o progresso a cada dois segundos e inicia o download automaticamente quando
-o arquivo está pronto. Em caso de falha de consulta ou download, use **Tentar novamente**.
-O acompanhamento fica somente em memória: ao sair da página ou recarregá-la, ele é
-perdido e será necessário solicitar outro relatório. O processamento anterior continua
-na API. Os dados são lidos pelo worker durante a geração, e o arquivo expira 24 horas
-após ficar pronto. A API, o RabbitMQ e o worker de relatórios devem estar em execução.
-O TanStack Query gerencia as requisições e o polling; `useReport` coordena o fluxo da tela.
-
-O front-end consome a API descrita no README do projeto correspondente. A API precisa estar em execução, e sua configuração de CORS deve permitir a origem do front-end e credenciais. A documentação da API informa que `http://localhost:5173` é a origem permitida atualmente.
-
-## Organização do código
-
-```text
-src/
-├── components/     # Componentes reutilizáveis de interface e formulários
-├── pages/
-│   ├── private/    # Dashboard, fechamento mensal e perfil
-│   └── public/     # Autenticação, cadastro e fluxos de e-mail/senha
-├── routes/         # Definição das rotas públicas e protegidas
-├── services/       # Cliente HTTP e integração com os endpoints da API
-├── stores/         # Estado global da sessão do usuário
-└── utils/
-    ├── schemas/    # Esquemas Yup dos formulários
-    └── ...         # Máscaras, formatação e funções auxiliares
-```
-
-O estado da sessão é gerenciado em `src/stores/session/`. Apenas os dados do usuário são persistidos no armazenamento local; o token de acesso fica em memória. O TanStack Query mantém os dados remotos em cache e atualiza as consultas relacionadas após mutações.
-
-## Build e publicação
-
-Gere os arquivos estáticos com:
+Gere a versão de produção com:
 
 ```bash
 npm run build
 ```
 
-O resultado fica em `dist/`. Configure `VITE_API_BASE_URL` para a URL da API usada no ambiente de publicação e habilite no servidor web o fallback de rotas para `index.html`, necessário para as rotas do React Router quando acessadas diretamente.
+O script executa `tsc -b` e, se a verificação de tipos for concluída, `vite build`. Os arquivos estáticos são gerados em `dist/`. Configure `VITE_API_BASE_URL` para a API do ambiente de publicação antes de gerar o build.
 
-## API
+Para servir o build localmente e conferi-lo:
 
-O front-end foi desenvolvido para consumir a [Finance PJ API](https://github.com/LucaSansa/finance-developer-pj-api/tree/main), uma API REST em NestJS e PostgreSQL. Consulte o README da API para instruções de instalação, configuração de banco e e-mail, endpoints e ambiente Docker Compose. O backend é um projeto separado e não é iniciado pelos comandos deste repositório.
+```bash
+npm run preview
+```
+
+Na hospedagem, configure o servidor para entregar `index.html` como fallback das rotas do React Router quando uma rota da aplicação for acessada diretamente.
+
+## Testes
+
+O projeto não possui script de testes automatizados nem arquivos de teste no repositório. Os comandos disponíveis para verificação são:
+
+```bash
+npm run lint
+npm run build
+```
 
 ## Licença
 
-O `package.json` declara a licença como `UNLICENSED`; portanto, este projeto não declara uma licença de uso ou redistribuição.
+O `package.json` declara a licença como `UNLICENSED`; este repositório não declara uma licença de uso ou redistribuição.
