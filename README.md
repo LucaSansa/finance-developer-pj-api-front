@@ -17,6 +17,7 @@ Aplicação web para apoiar o controle financeiro de profissionais que atuam com
 - Criação e edição de fechamentos com mês de referência, notas fiscais, custos de contabilidade e contribuição individual, percentual de imposto e despesas pessoais.
 - Cálculo e apresentação dos valores arrecadados, dos custos e do saldo estimado do fechamento.
 - Consulta dos tipos de despesas disponibilizados pela API.
+- Geração e download de relatórios de um fechamento salvo em PDF ou CSV.
 
 As notas fiscais são informadas como parte dos dados operacionais do fechamento mensal. O front-end não oferece uma área independente de gerenciamento de faturas.
 
@@ -101,6 +102,16 @@ As chamadas estão agrupadas em `src/services/`:
 - `user/`: consulta e atualização do perfil, solicitação de alteração de e-mail e alteração de senha.
 - `monthlyClosing/`: listagem paginada e filtrada, consulta individual, criação e atualização de fechamentos.
 - `expenseTypes/`: consulta dos tipos de despesas pessoais.
+- `reports/`: solicitação, acompanhamento e download de relatórios de fechamentos.
+
+Na edição de um fechamento salvo, selecione PDF ou CSV e gere o relatório. O front-end
+consulta o progresso a cada dois segundos e inicia o download automaticamente quando
+o arquivo está pronto. Em caso de falha de consulta ou download, use **Tentar novamente**.
+O acompanhamento fica somente em memória: ao sair da página ou recarregá-la, ele é
+perdido e será necessário solicitar outro relatório. O processamento anterior continua
+na API. Os dados são lidos pelo worker durante a geração, e o arquivo expira 24 horas
+após ficar pronto. A API, o RabbitMQ e o worker de relatórios devem estar em execução.
+O TanStack Query gerencia as requisições e o polling; `useReport` coordena o fluxo da tela.
 
 O front-end consome a API descrita no README do projeto correspondente. A API precisa estar em execução, e sua configuração de CORS deve permitir a origem do front-end e credenciais. A documentação da API informa que `http://localhost:5173` é a origem permitida atualmente.
 
