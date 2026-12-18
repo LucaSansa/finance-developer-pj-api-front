@@ -93,7 +93,7 @@ export function MonthlyClosingModal({ open, onClose, year, id, onError }: Props)
             <section className="flex flex-col gap-4">
               <h2 className="text-lg font-semibold text-ink">Nota fiscal</h2>
               <p className="text-xs text-ink-faint -mt-3">
-                Adicione o valor de cada nota fiscal emitida no mês.
+                Adicione cada nota fiscal emitida no mês.
               </p>
 
               <InvoiceInput addInvoice={addInvoice} />

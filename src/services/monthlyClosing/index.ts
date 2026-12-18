@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { api } from ".."
 import type {
   CreateMonthlyClosing,
+  InvoiceCompany,
   MonthlyClosing,
   MonthlyClosingFilters,
   MonthlyClosingResponse,
@@ -25,6 +26,12 @@ export const monthlyClosingService = {
       params: {
         id,
       },
+    })
+    return response.data
+  },
+  searchInvoiceCompanies: async (query: string): Promise<InvoiceCompany[]> => {
+    const response = await api.get<InvoiceCompany[]>("/monthly-closing/invoice-companies", {
+      params: { q: query },
     })
     return response.data
   },
@@ -56,6 +63,7 @@ export const useCreateMonthlyClosing = () => {
     mutationFn: (data: CreateMonthlyClosing) => monthlyClosingService.createMonthlyClosing(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["monthlyClosings"] })
+      queryClient.invalidateQueries({ queryKey: ["invoiceCompanies"] })
     },
   })
 }
@@ -69,6 +77,7 @@ export const useUpdateMonthlyClosing = () => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: ["monthlyClosings"] })
       queryClient.invalidateQueries({ queryKey: ["monthlyClosing", id] })
+      queryClient.invalidateQueries({ queryKey: ["invoiceCompanies"] })
     },
   })
 }
@@ -80,6 +89,7 @@ export const useDeleteMonthlyClosing = () => {
     mutationFn: (id: string) => monthlyClosingService.deleteMonthlyClosing(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["monthlyClosings"] })
+      queryClient.invalidateQueries({ queryKey: ["invoiceCompanies"] })
     },
   })
 }
@@ -89,5 +99,13 @@ export const useGetOneMonthlyClosing = (id: string) => {
     queryKey: ["monthlyClosing", id],
     queryFn: () => monthlyClosingService.getOneMonthlyClosing(id),
     enabled: !!id,
+  })
+}
+
+export const useSearchInvoiceCompanies = (query: string) => {
+  return useQuery({
+    queryKey: ["invoiceCompanies", query],
+    queryFn: () => monthlyClosingService.searchInvoiceCompanies(query),
+    enabled: query.length >= 3,
   })
 }

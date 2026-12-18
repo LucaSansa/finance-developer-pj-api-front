@@ -239,7 +239,7 @@ export function MonthlyClosing() {
                 <div>
                   <h2 className="text-base font-semibold text-ink">Nota fiscal</h2>
                   <p className="text-xs text-ink-faint mt-0.5">
-                    Adicione o valor de cada nota fiscal emitida no mês.
+                    Adicione cada nota fiscal emitida no mês.
                   </p>
                 </div>
               </div>

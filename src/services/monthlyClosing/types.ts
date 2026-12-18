@@ -29,6 +29,19 @@ export interface PersonalExpense {
 export interface Invoice {
   id: string
   value: number
+  companyName?: string | null
+  cnpj?: string | null
+}
+
+export interface InvoiceCompany {
+  companyName: string | null
+  cnpj: string | null
+}
+
+export interface InvoicePayload {
+  value: number
+  companyName?: string
+  cnpj?: string
 }
 
 export interface OperacionalPj {
@@ -60,7 +73,7 @@ export interface CreateMonthlyClosing {
   operacionalPj?: {
     accountFee?: number
     individualContribution?: number
-    invoice?: { value: number }[]
+    invoice?: InvoicePayload[]
   }
   personalExpense?: {
     name: string
@@ -77,7 +90,7 @@ export interface UpdateMonthlyClosing {
   operacionalPj?: {
     accountFee?: number
     individualContribution?: number
-    invoice?: { value: number }[]
+    invoice?: InvoicePayload[]
   }
   personalExpense?: {
     name: string

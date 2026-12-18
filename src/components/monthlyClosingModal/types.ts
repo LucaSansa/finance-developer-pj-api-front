@@ -8,4 +8,6 @@ export type ExpenseItem = {
 export type InvoiceItem = {
   id?: string;
   value: string;
+  companyName?: string;
+  cnpj?: string;
 };
