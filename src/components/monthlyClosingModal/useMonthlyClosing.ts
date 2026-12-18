@@ -4,13 +4,14 @@ import { yupResolver } from "@hookform/resolvers/yup"
 import toast from "react-hot-toast"
 import { currencyMask } from "../../utils/masks"
 import { convertCurrencyToNumber } from "../../utils/convertCurrencyToNumber"
+import { maskCnpj } from "../../utils/maskCnpj"
 import { monthlyClosingSchema } from "../../utils/schemas/monthlyClosingSchema"
 import {
   useCreateMonthlyClosing,
   useGetOneMonthlyClosing,
   useUpdateMonthlyClosing,
 } from "../../services/monthlyClosing"
-import type { MonthlyClosing } from "../../services/monthlyClosing/types"
+import type { Invoice, MonthlyClosing } from "../../services/monthlyClosing/types"
 import type { ExpenseItem, InvoiceItem } from "./types"
 import type * as yup from "yup"
 
@@ -52,10 +53,12 @@ function mapApiExpenses(
   }))
 }
 
-function mapApiInvoices(invoices: { id: string; value: number }[]): InvoiceItem[] {
+function mapApiInvoices(invoices: Invoice[]): InvoiceItem[] {
   return invoices.map((invoice) => ({
     id: invoice.id,
     value: toCurrencyValue(invoice.value),
+    ...(invoice.companyName ? { companyName: invoice.companyName } : {}),
+    ...(invoice.cnpj ? { cnpj: maskCnpj(invoice.cnpj) } : {}),
   }))
 }
 
@@ -160,6 +163,8 @@ export function useMonthlyClosing({
         individualContribution: convertCurrencyToNumber(data.individualContribution),
         invoice: invoices.map((invoice) => ({
           value: convertCurrencyToNumber(invoice.value),
+          ...(invoice.companyName ? { companyName: invoice.companyName } : {}),
+          ...(invoice.cnpj ? { cnpj: invoice.cnpj.replace(/\D/g, "") } : {}),
         })),
       },
       personalExpense: expenses.map((expense) => ({

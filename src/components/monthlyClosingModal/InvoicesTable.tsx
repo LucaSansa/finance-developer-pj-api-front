@@ -20,7 +20,11 @@ export function InvoicesTable({ invoices, onRemove }: Props) {
             key={invoice.id ?? index}
             className="border border-line-soft rounded-control px-4 py-3 bg-surface hover:border-line transition-colors flex items-center justify-between gap-3"
           >
-            <span className="text-sm font-semibold text-ink tabular-nums">{invoice.value}</span>
+            <div className="flex flex-col gap-1">
+              <span className="text-sm font-semibold text-ink tabular-nums">{invoice.value}</span>
+              {invoice.companyName && <span className="text-sm text-ink-soft">{invoice.companyName}</span>}
+              {invoice.cnpj && <span className="text-xs text-ink-faint">{invoice.cnpj}</span>}
+            </div>
 
             <button
               type="button"
